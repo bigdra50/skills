@@ -7,7 +7,7 @@ description: |
   Use when: 「この言い方をやめたい」「AI っぽい日本語を検出したい」「NG ワードを追加して」
   「textlint のルールを足して」「prh 辞書に登録して」と依頼されたとき。
   溜まった指摘をまとめて直すのは md-prose-cleanup、単一ファイルの推敲は
-  japanese-tech-writing を使う。
+  yomiyasu を使う。
 user-invocable: true
 ---
 
@@ -19,7 +19,17 @@ user-invocable: true
 
 ## 辞書の正本
 
-規範の辞書は dotfiles の `.claude/prh-writing-style.yml` に置いてある。
+辞書は dotfiles の `.claude/` に 2 つある。
+
+| 辞書 | severity | 書いた直後の hook | CI・`mise run md:lint`・Issue と PR の本文の hook |
+| --- | --- | --- | --- |
+| `prh-writing-style.yml` | error | 差し戻す | 指摘する |
+| `prh-business.yml` | warning | 見ない | 指摘する |
+
+新しく登録する規則は、まず `prh-business.yml` に置く。
+書いた直後の差し戻しは、何度書き直しても指摘が消えないと作業を止めるので、実績のある規則に限る。
+数週間 `mise run md:lint` の指摘を読み、正当な用法に一度も当たらなかった規則だけを `prh-writing-style.yml` へ移す。
+
 検査の実行経路は `<dotfiles>/scripts/md-lint.sh` ひとつで、mise task・CI・Claude Code の hook がすべてここを通る。
 新しい検査エンジンを別に作らない。
 textlint で表現できる指摘は必ず辞書へ入れ、表現できない指摘だけを別の仕組みへ回す。
@@ -59,9 +69,9 @@ cd <notes-repo>   && git grep -n '<候補語>' -- '*.md' | wc -l
 
 | 実測 | 判断 |
 | --- | --- |
-| ヒット 0 件 | 採用してよい。将来の誤検知を防ぐためパターンは狭いまま保つ |
-| 数件で、すべて直すべき文 | 採用する。同じ変更で既存の文も直す |
-| 多数だが、すべて直すべき文 | 先にまとめて直し、直し終えてから採用する |
+| ヒット 0 件 | `prh-business.yml` に採用する。将来の誤検知を防ぐためパターンは狭いまま保つ |
+| 数件で、すべて直すべき文 | `prh-business.yml` に採用する。同じ変更で既存の文も直す |
+| 多数だが、すべて直すべき文 | 先にまとめて直し、直し終えてから `prh-business.yml` に採用する |
 | 正当な用法が混ざる | 採用しない。文脈判断は人と LLM の層に残す |
 
 正当な用法が 1 件でも混ざるなら、その語は辞書に向かない。
@@ -125,10 +135,10 @@ cd <notes-repo>   && git grep -n '<候補語>' -- '*.md' | wc -l
 
 ## 判断に迷う語の置き場
 
-正当な用法が少数混ざるだけの語は、正本の辞書から外して別の辞書へ回す。
-業務文書や提案書でだけ問題になる語がここに入る。
+正当な用法が少数混ざるだけの語は、`prh-writing-style.yml` へ移さずに `prh-business.yml` に残す。
+業務文書や提案書でだけ問題になる語もここに入る。
 
-分けた辞書は `severity` を `warning` にして、検査を落とさない形で鳴らす。
+`prh-business.yml` は `severity` を `warning` にして、検査を落とさない形で鳴らす。
 
 ```json
 {

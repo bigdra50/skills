@@ -14,7 +14,7 @@ description: |
   「PDF の資料にして」「実験内容を解説して」「キャッチアップ用の資料」「作業報告にまとめて」,
   or "write it up as a paper".
   Not for slides, not for docs that live in a repository (docs-architect),
-  and not for polishing one Markdown file (japanese-tech-writing).
+  and not for polishing one Markdown file (yomiyasu).
 user-invocable: true
 ---
 

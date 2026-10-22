@@ -7,7 +7,7 @@ description: |
   Use when: 「このリポジトリの md に textlint をかけて」「ドキュメントの文体を揃えたい」
   「散文の一括メンテ」「md-prose-cleanup」と依頼されたとき、
   または新しいリポジトリへ文章規範を導入するとき。
-  単一ファイルの推敲は japanese-tech-writing を使う。
+  単一ファイルの推敲は yomiyasu を使う。
 user-invocable: true
 ---
 

@@ -56,6 +56,7 @@ One block per screen.
 | <name> | <#rrggbb> | <background, text, alert only, ...> |
 
 - Style: <named design system or brand, and the parts taken from it; or none named>
+- State areas: <which area each state fills with its colour, for example the whole machine row in the error container colour>
 - Type: <typefaces and roles>. Sizes: <for example 14 / 18 / 28 px, chosen for 3 m viewing>
 - Principles: <two or three sentences>
 - Changed after review: <what looked generic, and what replaced it>

@@ -84,6 +84,8 @@ For each screen, ask whether any similar brief would get the same layout (a row 
 When no style was named, ask the same of colour and type (a cream background with a serif, a dark theme with one bright accent).
 If so, choose again from the brief's users, place, and references, and record in the brief what you changed and why.
 This review does not remove colours, shapes, or components that come from a named style, and does not mute state colours to white or grey.
+When it replaces a layout, it keeps the state colours: in the new layout, each item whose state the user acts on still sits on an area filled with that state's colour (its container colour in a named system), not only on a chip or a coloured word.
+Record in the brief which areas carry which state colour.
 
 ## 6. Hand off
 

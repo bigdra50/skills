@@ -99,6 +99,8 @@ They include `survey`, `ask`, `survey-paper`, and `inbox-organize`, and ship alo
 |---|---|---|
 | [design-mockup](design/design-mockup/) | `design/design-mockup` | Generate interactive HTML mockups with viewport presets. |
 | [drawio](design/drawio/) | `design/drawio` | Generate draw.io diagrams with cross-platform CLI export. |
+| [ui-brief](design/ui-brief/) | `design/ui-brief` | Research real counterparts and ask open questions before building a UI; writes a brief and the project values ui-check enforces. |
+| [ui-check](design/ui-check/) | `design/ui-check` | Render every UI state and fail on leaked internal values, alert colour over budget, duplicated issue details, and labels outside the glossary. |
 
 ## For Unity / C# Development
 

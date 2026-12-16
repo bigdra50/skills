@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>good</title>
+<style>
+  body { font-family: sans-serif; color: #111; background: #fff; }
+  .alert { background: #d92d20; color: #fff; padding: 4px; }
+  .hidden { display: none; }
+</style></head>
+<body>
+  <section class="alert" data-ui-issue="I-1" data-ui-issue-role="detail">
+    用紙が読めない。トレイ 2 の用紙を確かめてください
+  </section>
+  <a href="#issues" data-ui-issue="I-1" data-ui-issue-role="ref">異常 1 件</a>
+  <span data-ui-label>一時停止中</span>
+  <span data-ui-label>接続中</span>
+  <p>ジョブ J-0012 は 12 ページ</p>
+  <p class="hidden">null</p>
+  <select id="scene"><option value="normal">ふだん</option><option value="alert">異常</option></select>
+  <div id="extra"></div>
+  <script>
+    document.getElementById('scene').addEventListener('change', (e) => {
+      document.getElementById('extra').textContent = e.target.value === 'alert' ? 'NaN 秒' : '';
+    });
+  </script>
+</body></html>

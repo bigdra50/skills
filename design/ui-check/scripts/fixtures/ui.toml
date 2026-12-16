@@ -1,0 +1,20 @@
+# ui_check_test.py が使う設定。good.html を 2 つの場面で検査する
+[accent]
+colors = ["#d92d20"]
+max_per_state = 2
+
+[labels]
+selector = "[data-ui-label]"
+
+[glossary]
+Paused = "一時停止中"
+Online = "接続中"
+
+[[states]]
+name = "normal"
+url = "good.html"
+
+[[states]]
+name = "alert"
+url = "good.html"
+select = { "#scene" = "alert" }

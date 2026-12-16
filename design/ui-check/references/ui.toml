@@ -1,0 +1,37 @@
+# Project values for the ui-check script. Keep this file next to the UI brief.
+# Relative URLs resolve against this file's folder. A query (?state=alert) and a fragment are kept.
+
+[render]
+# Screen sizes to render every state at, as [width, height] in CSS px. List each size the brief names.
+# Without this table, states render at 1440 x 900 only.
+viewports = [[1920, 1080], [1440, 900]]
+
+[accent]
+# Colours reserved for alerts, as #rrggbb. Read them from the UI's CSS variables.
+colors = ["#d92d20"]
+# Most alert-coloured regions allowed in one state. Decide it in the brief.
+max_per_state = 3
+
+[labels]
+# Elements whose text must be a glossary value.
+selector = "[data-ui-label]"
+
+[glossary]
+# Internal state name = label shown on screen. One label per state, used on every screen.
+# The internal names also count as leaked values if they appear in visible text.
+Paused = "一時停止中"
+Queued = "印刷待ち"
+
+# One entry per state to render. `select` sets <select> values before the check.
+[[states]]
+name = "normal"
+url = "mockup/index.html"
+
+[[states]]
+name = "error"
+url = "mockup/index.html?state=error"
+
+[[states]]
+name = "offline"
+url = "mockup/index.html"
+select = { "#scene" = "offline" }

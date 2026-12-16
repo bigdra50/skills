@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>bad</title>
+<style>
+  body { font-family: sans-serif; color: #111; background: #fff; }
+  .alert { background: #d92d20; color: #fff; padding: 4px; }
+  .alert-text { color: #d92d20; }
+  .alert-edge { border-top: 4px solid #d92d20; width: 80px; }
+  .hidden { display: none; }
+</style></head>
+<body>
+  <header><span class="alert">要対応 3</span></header>
+  <nav><span class="alert">3</span></nav>
+  <section class="alert">要対応 3 件</section>
+  <p class="alert-text">プリンター！止まっている</p>
+  <p class="alert-text" data-ui-issue="I-1" data-ui-issue-role="detail">用紙が見えない（読めた用紙 []）</p>
+  <p data-ui-issue="I-1" data-ui-issue-role="detail">用紙が読めない</p>
+  <p data-ui-issue="I-1" data-ui-issue-role="ref">要対応</p>
+  <span data-ui-label>止まっている</span>
+  <span data-ui-label>Paused</span>
+  <p>undefined</p>
+  <p class="hidden">null</p>
+  <svg width="40" height="40"><circle cx="20" cy="20" r="15" fill="#fff" stroke="#d92d20" stroke-width="3"/></svg>
+  <div class="alert-edge">手順 2</div>
+  <pre data-ui-raw>{"state": "Paused", "job": null}</pre>
+</body></html>

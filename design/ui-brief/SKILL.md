@@ -73,14 +73,17 @@ Every rule in the brief names a screen, a state, or a number. Drop a sentence th
 
 Add a Look section to `brief.md` before anything is built.
 
-- Colour: four to six named hex values with their roles. Alert colours come from `ui.toml` and nothing else uses them.
+- Style: when the user or their references name a design system or a company's look (Material 3, a Google product, Apple's Human Interface Guidelines, the client's own brand), follow it as written: its colour roles, tonal surfaces, type, corner radii, and components such as filled pill buttons and chips. Record which system and which parts you took.
+- Colour: four to six named hex values with their roles. Tell states apart with filled colour, icon, and word together; a named system's state and container colours do this job. Alert colours come from `ui.toml` and nothing else uses them.
 - Type: the typefaces, their roles, and a size scale with few steps, chosen for the reading distance in the brief.
 - Layout: one sentence and an ASCII wireframe per screen, with the primary part drawn biggest. Say how content aligns.
 - Principles: two or three sentences on what makes this UI fit its users and place.
 
 Then review the plan against the brief.
-For each part, ask whether any similar brief would get the same answer (a cream background with a serif, a dark theme with one bright accent, a row of KPI tiles, identical rounded cards).
+For each screen, ask whether any similar brief would get the same layout (a row of KPI tiles, identical rounded cards in a grid, a sidebar with a chart).
+When no style was named, ask the same of colour and type (a cream background with a serif, a dark theme with one bright accent).
 If so, choose again from the brief's users, place, and references, and record in the brief what you changed and why.
+This review does not remove colours, shapes, or components that come from a named style, and does not mute state colours to white or grey.
 
 ## 6. Hand off
 

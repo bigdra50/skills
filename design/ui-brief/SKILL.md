@@ -32,6 +32,15 @@ For each source, record:
 Run the research with a research skill when the session has one (`survey`). Otherwise spawn a general-purpose subagent with web search.
 Tag each fact with its source URL. A fact without a source stays out of the brief.
 
+### Look and motion references
+
+Keep these apart from the real counterparts above. Counterparts decide users, decisions, and words. Look and motion references only decide taste.
+
+- Read `${XDG_CONFIG_HOME:-~/.config}/ui-brief/references.md` when it exists. It is the user's own list.
+- Add the references the user names in the conversation.
+- Never apply a reference whole. For each one you use, write in the brief what to take, what to leave out, and why, in terms of the brief's users and place.
+- Build the options of look and motion questions from these references.
+
 ## 3. Ask the user
 
 Ask what the repo and the research cannot answer.

@@ -49,6 +49,12 @@ One block per screen.
 | Data counts as stale after | <3 s> | |
 | Smallest touch target | <44 px> | <tablet use while standing> |
 
+## Look and motion references
+
+| Reference | Take | Leave out | Why, for these users and this place |
+| --- | --- | --- | --- |
+| <URL> | <type scale with few steps, thin rules> | <dark background, 12 px text> | <read on a tablet at arm's length in a bright room> |
+
 ## Standards and references
 
 - <ISA-101, ISA-18.2, vendor manuals>: <what this UI takes from each>

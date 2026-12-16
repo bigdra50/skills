@@ -1,6 +1,6 @@
 ---
 name: ui-check
-description: "Use after building or changing a UI, dashboard, operator console, or HTML mockup, before showing it to anyone. Renders every listed state, saves screenshots, and fails on leaked internal values ([], null, enum names), alert colour over budget, one issue explained in several places, and status labels outside the project glossary. Then reviews the rules a script cannot check."
+description: "Use after building or changing a UI, dashboard, operator console, or HTML mockup, before showing it to anyone. Renders every listed state at each listed screen size, saves screenshots, and fails on leaked internal values ([], null, enum names), alert colour over budget, one issue explained in several places, status labels outside the project glossary, and pages wider than the screen. Then reviews the rules a script cannot check."
 ---
 
 # UI check
@@ -28,7 +28,8 @@ uv run --with playwright ${CLAUDE_SKILL_DIR}/scripts/ui_check.py <ui.toml> --out
 
 `${CLAUDE_SKILL_DIR}` is this skill's folder. If it is not substituted, use the absolute path of the folder that holds this file.
 Exit code 0 means no errors, 1 means errors, 2 means a config or browser problem.
-The script writes `<dir>/report.json` and `<dir>/<state>.png`.
+The script renders every state at every size in `[render] viewports` and writes `<dir>/report.json` and one PNG for each.
+With one size the PNG is `<dir>/<state>.png`; with several it is `<dir>/<state>@<width>x<height>.png`.
 
 - Fix every error. Keep a warning only with a reason in the reply.
 - `state-unreachable` means the URL or a `select` value is wrong in `ui.toml`, or the state no longer exists. Fix the config or the UI, not the check.
@@ -42,6 +43,7 @@ The script writes `<dir>/report.json` and `<dir>/<state>.png`.
 | --- | --- |
 | Visible text holds no internal value: `[]`, `{}`, `null`, `undefined`, `NaN`, `None`, `[object Object]`, or a glossary key (an enum name) | script `raw-value` |
 | Alert colours appear at most `max_per_state` times in one state. Reserve them for alerts | script `accent-budget` |
+| The page fits the screen width at every listed size | script `horizontal-overflow` |
 | One issue is explained in one place per screen. Elsewhere it is a count, a badge, or a link | script `duplicate-detail` |
 | Status labels come from the glossary only. One name per state, the same on every screen | script `unknown-label` |
 | Status labels are noun phrases (停止中, 印刷待ち, 送信済み), not verbs or sentences (止まっている, 取り消した) | script `sentence-label` (warning), glossary review |

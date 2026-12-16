@@ -7,7 +7,8 @@
 Usage: uv run ui_check.py <ui.toml> [--out DIR]
 
 Exit code: 0 no errors, 1 errors found, 2 config or browser problem.
-Writes DIR/report.json and one DIR/<state>.png per state (default DIR: ui-check-out).
+Writes DIR/report.json and one PNG per state and screen size (default DIR: ui-check-out).
+With one size the PNG is DIR/<state>.png; with several it is DIR/<state>@<width>x<height>.png.
 """
 
 from __future__ import annotations
@@ -20,13 +21,14 @@ import tomllib
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Literal
-from urllib.parse import urlparse
+from urllib.parse import urlsplit
 
 Severity = Literal["error", "warning"]
 Role = Literal["detail", "ref"]
 
 RAW_TOKENS = ("[object Object]", "[]", "{}", "undefined", "null", "NaN", "None")
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+DEFAULT_VIEWPORT = (1440, 900)
 # Japanese predicate endings: dictionary form, past, negative, polite, progressive.
 # A label ending this way reads as a sentence, not a state name.
 SENTENCE_END = re.compile(r"(?:[ぁ-ん一-龥][うくぐすつぬぶむる]|た|だ|ない|ます|です|ている|ていない)$")
@@ -46,6 +48,7 @@ class Config:
     label_selector: str
     glossary: tuple[tuple[str, str], ...]
     states: tuple[State, ...]  # never empty
+    viewports: tuple[tuple[int, int], ...] = (DEFAULT_VIEWPORT,)  # never empty; width and height >= 1
 
 
 @dataclass(frozen=True)
@@ -65,6 +68,7 @@ class PageFacts:
     accent_regions: int
     issues: tuple[Issue, ...]
     labels: tuple[str, ...]
+    overflow_px: int = 0  # how far the page runs past the right edge of the screen, >= 0
 
 
 @dataclass(frozen=True)
@@ -88,11 +92,25 @@ def _hex_to_rgb(value: str) -> tuple[int, int, int]:
 
 
 def _resolve_url(url: str, base: Path) -> str:
-    if urlparse(url).scheme in ("http", "https", "file"):
+    parts = urlsplit(url)
+    if parts.scheme in ("http", "https", "file"):
         return url
-    path, _, fragment = url.partition("#")
-    uri = (base / path).resolve().as_uri()
-    return f"{uri}#{fragment}" if fragment else uri
+    # Only the path is a file name; the query and fragment pass through untouched.
+    uri = (base / parts.path).resolve().as_uri()
+    query = f"?{parts.query}" if parts.query else ""
+    fragment = f"#{parts.fragment}" if parts.fragment else ""
+    return uri + query + fragment
+
+
+def _parse_viewports(raw: object) -> tuple[tuple[int, int], ...] | ConfigError:
+    def size(v: object) -> bool:
+        return isinstance(v, int) and not isinstance(v, bool) and v >= 1
+
+    if not isinstance(raw, list) or not raw or not all(
+        isinstance(vp, list) and len(vp) == 2 and all(size(v) for v in vp) for vp in raw
+    ):
+        return ConfigError("render.viewports must be a non-empty list of [width, height] integer pairs")
+    return tuple((w, h) for w, h in raw)
 
 
 def parse_config(raw: dict, base: Path) -> Config | ConfigError:
@@ -113,6 +131,10 @@ def parse_config(raw: dict, base: Path) -> Config | ConfigError:
     selector = raw.get("labels", {}).get("selector", "[data-ui-label]")
     if not isinstance(selector, str) or not selector:
         return ConfigError("labels.selector must be a non-empty string")
+
+    viewports = _parse_viewports(raw.get("render", {}).get("viewports", [list(DEFAULT_VIEWPORT)]))
+    if isinstance(viewports, ConfigError):
+        return viewports
 
     raw_states = raw.get("states", [])
     if not isinstance(raw_states, list) or not raw_states:
@@ -135,6 +157,7 @@ def parse_config(raw: dict, base: Path) -> Config | ConfigError:
         label_selector=selector,
         glossary=tuple(glossary.items()),
         states=tuple(states),
+        viewports=viewports,
     )
 
 
@@ -203,9 +226,16 @@ def _label_findings(state: str, f: PageFacts, cfg: Config) -> list[Finding]:
     return out
 
 
+def _overflow_findings(state: str, f: PageFacts) -> list[Finding]:
+    if f.overflow_px <= 0:
+        return []
+    return [Finding(state, "horizontal-overflow", "error", f"page runs {f.overflow_px}px past the right edge")]
+
+
 def check_facts(state: str, f: PageFacts, cfg: Config) -> tuple[Finding, ...]:
     return tuple(
-        _raw_value_findings(state, f, cfg)
+        _overflow_findings(state, f)
+        + _raw_value_findings(state, f, cfg)
         + _accent_findings(state, f, cfg)
         + _detail_findings(state, f)
         + _label_findings(state, f, cfg)
@@ -269,7 +299,9 @@ COLLECT_JS = """
   const labels = [...document.querySelectorAll(labelSelector)]
     .filter(visible)
     .map(el => el.textContent.trim());
-  return {texts, accentRegions, issues, labels};
+  const doc = document.documentElement;
+  const overflowPx = Math.max(0, doc.scrollWidth - doc.clientWidth);
+  return {texts, accentRegions, issues, labels, overflowPx};
 }
 """
 
@@ -282,7 +314,7 @@ def _launch(p):
         return p.chromium.launch(channel="chrome")
 
 
-def _collect_state(page, state: State, cfg: Config, out: Path | None) -> PageFacts | Unreachable:
+def _collect_state(page, state: State, cfg: Config, shot: Path | None) -> PageFacts | Unreachable:
     from playwright.sync_api import Error as PlaywrightError
 
     try:
@@ -297,27 +329,45 @@ def _collect_state(page, state: State, cfg: Config, out: Path | None) -> PageFac
         COLLECT_JS,
         {"accent": [list(c) for c in cfg.accent_colors], "labelSelector": cfg.label_selector},
     )
-    if out is not None:
-        page.screenshot(path=str(out / f"{state.name}.png"), full_page=True)
+    if shot is not None:
+        page.screenshot(path=str(shot), full_page=True)
     return PageFacts(
         texts=tuple(raw["texts"]),
         accent_regions=raw["accentRegions"],
         issues=tuple(Issue(i["id"], i["role"]) for i in raw["issues"]),
         labels=tuple(raw["labels"]),
+        overflow_px=int(raw["overflowPx"]),
     )
 
 
+def run_label(state: State, viewport: tuple[int, int], cfg: Config) -> str:
+    """The name a state's result and screenshot carry: the state alone when there is one screen size."""
+    if len(cfg.viewports) == 1:
+        return state.name
+    return f"{state.name}@{viewport[0]}x{viewport[1]}"
+
+
 def collect_all(cfg: Config, out: Path | None) -> list[tuple[str, PageFacts | Unreachable]]:
-    """Render each state once. Raises only when the browser itself cannot start."""
+    """Render each state once per screen size, states inside sizes in config order.
+
+    Raises only when the browser itself cannot start.
+    """
     from playwright.sync_api import sync_playwright
 
+    results: list[tuple[str, PageFacts | Unreachable]] = []
     with sync_playwright() as p:
         browser = _launch(p)
         try:
-            page = browser.new_page(viewport={"width": 1440, "height": 900})
-            return [(state.name, _collect_state(page, state, cfg, out)) for state in cfg.states]
+            for width, height in cfg.viewports:
+                page = browser.new_page(viewport={"width": width, "height": height})
+                for state in cfg.states:
+                    label = run_label(state, (width, height), cfg)
+                    shot = out / f"{label}.png" if out is not None else None
+                    results.append((label, _collect_state(page, state, cfg, shot)))
+                page.close()
         finally:
             browser.close()
+    return results
 
 
 # --- CLI ---

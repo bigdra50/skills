@@ -11,6 +11,10 @@
 - P6 どの場面にもラベルの印（または異常の印）が無ければ、その検査が空振りしたと警告する
 - P8 場面に届かない（選択肢が無い、ページが開けない）ときは、その場面を state-unreachable のエラーにし、残りの場面を検査する
 - P7 生の値の表示（[data-ui-raw] の中）は P1 の対象外。強調色は背景、文字、枠線、SVG の fill と stroke で数える
+- P9 相対の URL の ? 以降と # 以降は、変えずに file の URL に残る
+- P10 [render] viewports の大きさごとに、すべての場面を描画する。指定が無ければ 1440 x 900 だけ。
+  大きさが 2 つ以上なら、結果と画像の名前は <場面>@<幅>x<高さ> になる
+- P11 ページの幅が画面の幅を超えれば horizontal-overflow のエラー
 """
 
 from __future__ import annotations
@@ -57,8 +61,11 @@ def facts(
     accent_regions: int = 0,
     issues: tuple[Issue, ...] = (),
     labels: tuple[str, ...] = (),
+    overflow_px: int = 0,
 ) -> PageFacts:
-    return PageFacts(texts=texts, accent_regions=accent_regions, issues=issues, labels=labels)
+    return PageFacts(
+        texts=texts, accent_regions=accent_regions, issues=issues, labels=labels, overflow_px=overflow_px
+    )
 
 
 def rules(findings, severity: str) -> list[str]:
@@ -192,8 +199,45 @@ def test_relative_url_resolves_against_config_dir() -> None:
     assert cfg.states[0].url == (FIXTURES / "good.html").as_uri()
 
 
+def test_relative_url_keeps_query_and_fragment() -> None:
+    cfg = config(states=[{"name": "s", "url": "good.html?state=alert#top"}])
+    assert cfg.states[0].url == (FIXTURES / "good.html").as_uri() + "?state=alert#top"
+
+
+@given(st.from_regex(r"[a-z0-9_-]{1,8}=[a-z0-9_-]{1,8}(&[a-z0-9_-]{1,8}=[a-z0-9_-]{1,8})?", fullmatch=True))
+def test_property_relative_query_is_kept_verbatim(query: str) -> None:
+    cfg = config(states=[{"name": "s", "url": f"good.html?{query}"}])
+    assert cfg.states[0].url == (FIXTURES / "good.html").as_uri() + "?" + query
+
+
+def test_viewports_default_to_one_desktop_size() -> None:
+    assert config().viewports == ((1440, 900),)
+
+
+def test_viewports_are_read_in_order() -> None:
+    cfg = config(render={"viewports": [[390, 844], [1920, 1080]]})
+    assert cfg.viewports == ((390, 844), (1920, 1080))
+
+
+@pytest.mark.parametrize(
+    "viewports",
+    [[], [[0, 900]], [[390]], [[390, 844, 1]], [[1.5, 900]], [[True, 900]], "390x844", [["390", "844"]]],
+)
+def test_invalid_viewports_are_config_error(viewports: object) -> None:
+    assert isinstance(parse_config({**BASE, "render": {"viewports": viewports}}, FIXTURES), ConfigError)
+
+
 def test_load_config_reports_missing_file(tmp_path: Path) -> None:
     assert isinstance(load_config(tmp_path / "nope.toml"), ConfigError)
+
+
+# --- P11 横のはみ出し ---
+
+
+@given(st.integers(min_value=0, max_value=5000))
+def test_property_overflow_error_iff_page_is_wider(overflow: int) -> None:
+    found = check_facts("s", facts(overflow_px=overflow), config())
+    assert rules(found, "error") == (["horizontal-overflow"] if overflow > 0 else [])
 
 
 # --- ブラウザで集める事実（P1〜P4 の入力） ---
@@ -227,6 +271,13 @@ def test_collect_issues_and_labels(bad_facts: PageFacts) -> None:
         [Issue("I-1", "detail"), Issue("I-1", "detail"), Issue("I-1", "ref")]
     )
     assert bad_facts.labels == ("止まっている", "Paused")
+
+
+def test_collect_opens_relative_url_with_query() -> None:
+    cfg = config(states=[{"name": "q", "url": "query.html?state=alert"}])
+    ((_, collected),) = collect_all(cfg, out=None)
+    assert isinstance(collected, PageFacts), collected
+    assert "状態 alert" in collected.texts
 
 
 # --- P5 終了コードと証跡 ---
@@ -273,3 +324,25 @@ def test_unreachable_state_is_error_and_others_still_run(tmp_path: Path) -> None
 
 def test_main_returns_two_on_config_error(tmp_path: Path) -> None:
     assert main([str(tmp_path / "missing.toml"), "--out", str(tmp_path)]) == 2
+
+
+# --- P10 画面の大きさ ---
+
+
+def test_main_renders_each_state_at_each_viewport(tmp_path: Path) -> None:
+    cfg = tmp_path / "ui.toml"
+    query = (FIXTURES / "query.html").as_uri()
+    cfg.write_text(
+        '[render]\nviewports = [[390, 844], [1440, 900]]\n'
+        '[accent]\ncolors = ["#d92d20"]\nmax_per_state = 2\n'
+        f'[[states]]\nname = "wide"\nurl = "{query}?state=wide"\n',
+        encoding="utf-8",
+    )
+    code = main([str(cfg), "--out", str(tmp_path / "out")])
+    report = json.loads((tmp_path / "out" / "report.json").read_text(encoding="utf-8"))
+    errors = [(f["state"], f["rule"]) for f in report["findings"] if f["severity"] == "error"]
+    assert code == 1
+    assert [st["name"] for st in report["states"]] == ["wide@390x844", "wide@1440x900"]
+    assert errors == [("wide@390x844", "horizontal-overflow")]
+    assert (tmp_path / "out" / "wide@390x844.png").exists()
+    assert (tmp_path / "out" / "wide@1440x900.png").exists()

@@ -65,7 +65,7 @@ When an answer contradicts the research, record both and ask the user which one 
 ## 4. Write the brief and ui.toml
 
 Write `brief.md` from [references/brief-template.md](references/brief-template.md) next to the project's design docs. Use the project's language.
-Write `ui.toml` next to it from the `ui-check` skill's `references/ui.toml`.
+Write `ui.toml` next to it from the `ui-check` skill's `references/ui.toml`, with every screen size the brief names in `[render] viewports`.
 The glossary lives only in `ui.toml`. The brief explains where each label came from and does not repeat the list.
 Every rule in the brief names a screen, a state, or a number. Drop a sentence that a reader cannot check.
 

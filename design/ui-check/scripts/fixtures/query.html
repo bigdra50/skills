@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>query</title>
+<style>body { margin: 0; font-family: sans-serif; } .wide { width: 800px; height: 20px; background: #eee; }</style>
+</head>
+<body>
+  <!-- ?state= の値を画面に出す。state=wide のときだけ幅 800 px の箱を置く -->
+  <p id="state"></p>
+  <script>
+    const state = new URLSearchParams(location.search).get('state') || 'none';
+    document.getElementById('state').textContent = `状態 ${state}`;
+    if (state === 'wide') document.body.insertAdjacentHTML('beforeend', '<div class="wide"></div>');
+  </script>
+</body></html>

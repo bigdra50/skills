@@ -69,9 +69,22 @@ Write `ui.toml` next to it from the `ui-check` skill's `references/ui.toml`, wit
 The glossary lives only in `ui.toml`. The brief explains where each label came from and does not repeat the list.
 Every rule in the brief names a screen, a state, or a number. Drop a sentence that a reader cannot check.
 
-## 5. Hand off
+## 5. Plan the look
 
-Build from the brief with the UI or mockup skill the session has, or by hand.
+Add a Look section to `brief.md` before anything is built.
+
+- Colour: four to six named hex values with their roles. Alert colours come from `ui.toml` and nothing else uses them.
+- Type: the typefaces, their roles, and a size scale with few steps, chosen for the reading distance in the brief.
+- Layout: one sentence and an ASCII wireframe per screen, with the primary part drawn biggest. Say how content aligns.
+- Principles: two or three sentences on what makes this UI fit its users and place.
+
+Then review the plan against the brief.
+For each part, ask whether any similar brief would get the same answer (a cream background with a serif, a dark theme with one bright accent, a row of KPI tiles, identical rounded cards).
+If so, choose again from the brief's users, place, and references, and record in the brief what you changed and why.
+
+## 6. Hand off
+
+Build from the brief and its Look section with the UI or mockup skill the session has, or by hand.
 Mark labels and issue views with the `ui-check` markup while you build.
 Then run the `ui-check` skill.
 

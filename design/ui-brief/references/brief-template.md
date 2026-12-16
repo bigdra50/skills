@@ -49,6 +49,22 @@ One block per screen.
 | Data counts as stale after | <3 s> | |
 | Smallest touch target | <44 px> | <tablet use while standing> |
 
+## Look
+
+| Colour | Hex | Role |
+| --- | --- | --- |
+| <name> | <#rrggbb> | <background, text, alert only, ...> |
+
+- Type: <typefaces and roles>. Sizes: <for example 14 / 18 / 28 px, chosen for 3 m viewing>
+- Principles: <two or three sentences>
+- Changed after review: <what looked generic, and what replaced it>
+
+Per screen:
+
+```
+<ASCII wireframe, primary part biggest>
+```
+
 ## Look and motion references
 
 | Reference | Take | Leave out | Why, for these users and this place |

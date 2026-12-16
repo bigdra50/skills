@@ -51,6 +51,7 @@ With one size the PNG is `<dir>/<state>.png`; with several it is `<dir>/<state>@
 | Template parts (KPI tiles, a large clock, a grid of identical cards, a "view all" link on every card) appear only where the brief names the decision they serve | review against the brief |
 | Colour never carries a state alone. Each coloured state also has text or a symbol | review |
 | Every state (empty, loading, error, stale, normal) is rendered and looked at | screenshots |
+| Colours, type sizes, and layout follow the brief's Look section | review against the brief |
 
 ## Labels are not prose
 

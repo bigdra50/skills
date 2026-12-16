@@ -4,6 +4,12 @@
 
 Glossary, alert colours, and states to check: [ui.toml](ui.toml)
 
+## Decisions
+
+| Question | Answer | How it was decided |
+| --- | --- | --- |
+| <who looks at it> | <answer, or 未規定> | <picked an option from <source> / took the recommendation / written by the user> |
+
 ## Users and places
 
 | User | Count | Place and device | What they know |

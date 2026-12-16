@@ -1,6 +1,6 @@
 ---
 name: ui-brief
-description: "Use before designing or redesigning a UI, dashboard, operator console, or mockup when nobody has written down who reads it, where, and what they decide on it, or when the UI stands in for a real product category (warehouse console, HMI, fleet monitor, admin panel). Researches real counterparts, asks the user open questions, and writes a brief plus the ui.toml that the ui-check skill enforces."
+description: "Use before designing or redesigning a UI, dashboard, operator console, or mockup when nobody has written down who reads it, where, and what they decide on it, or when the UI stands in for a real product category (warehouse console, HMI, fleet monitor, admin panel). Researches real counterparts, asks the user with sourced options, and writes a brief plus the ui.toml that the ui-check skill enforces."
 ---
 
 # UI brief
@@ -32,10 +32,15 @@ For each source, record:
 Run the research with a research skill when the session has one (`survey`). Otherwise spawn a general-purpose subagent with web search.
 Tag each fact with its source URL. A fact without a source stays out of the brief.
 
-## 3. Ask the user open questions
+## 3. Ask the user
 
-Ask these in one message, as free text.
-Offer no options and mark no recommendation. A picked default is not a decision.
+Ask what the repo and the research cannot answer.
+
+- Ask with options when the repo or the research gives concrete candidates. Otherwise ask in free text.
+- Build each option from a real product, a standard, or the repo, and name that source in the option's description. Do not invent options to fill the list.
+- Mark no option as recommended for questions 1 to 3. They describe the user's world, which you cannot know. For a value (an alert budget, a staleness limit, a target size) you may recommend one, with its reason.
+- Offer "not decided yet" on every question.
+- Record how each answer was decided: picked from options (name the source), took your recommendation, or written by the user.
 
 1. Who looks at this UI? Their role, how many there are, and how much they know about the system's internals.
 2. Where, and on what? Device, screen size, viewing distance, standing or seated.
@@ -44,7 +49,7 @@ Offer no options and mark no recommendation. A picked default is not a decision.
 5. What do they use today instead?
 6. Whose words should the labels use: a real site's, a vendor's, or the codebase's?
 
-Write 未規定 (unspecified) for a question the user does not answer. Do not invent a persona to fill the gap.
+Write 未規定 (unspecified) for a question the user does not answer or answers "not decided yet". Do not invent a persona to fill the gap.
 If questions 1 to 3 all stay 未規定, mark the brief provisional at the top. A provisional brief cannot rank parts on a screen, so say that the screens will be ranked by guess until the user answers.
 When an answer contradicts the research, record both and ask the user which one wins.
 

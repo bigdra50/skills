@@ -1,0 +1,68 @@
+---
+name: ui-brief
+description: "Use before designing or redesigning a UI, dashboard, operator console, or mockup when nobody has written down who reads it, where, and what they decide on it, or when the UI stands in for a real product category (warehouse console, HMI, fleet monitor, admin panel). Researches real counterparts, asks the user open questions, and writes a brief plus the ui.toml that the ui-check skill enforces."
+---
+
+# UI brief
+
+A UI built without these decisions shows every value with the same weight.
+Write the decisions down first, so the agent that builds the UI works from them instead of guessing.
+
+## 1. Read the repo before asking
+
+Answer from the repo what you can observe:
+
+- The purpose of the project and of this UI (README, design docs).
+- The internal state names (types, enums, message definitions). Each one needs a display label.
+- Existing screens or mockups, and the alert colours their CSS uses.
+- Research notes the project already has.
+
+## 2. Research real counterparts
+
+When the UI stands in for a product category, find three to five real products or standards.
+Prefer vendor manuals, product screenshots, and standards over blog summaries.
+Examples of standards: ISA-101 for process HMIs, ISA-18.2 for alarm handling.
+For each source, record:
+
+- Who uses it, and what they do on it.
+- The primary view, and what it leaves out.
+- The words it uses for states and actions.
+- How it shows an alert, and how a person acknowledges or closes one.
+
+Run the research with a research skill when the session has one (`survey`). Otherwise spawn a general-purpose subagent with web search.
+Tag each fact with its source URL. A fact without a source stays out of the brief.
+
+## 3. Ask the user open questions
+
+Ask these in one message, as free text.
+Offer no options and mark no recommendation. A picked default is not a decision.
+
+1. Who looks at this UI? Their role, how many there are, and how much they know about the system's internals.
+2. Where, and on what? Device, screen size, viewing distance, standing or seated.
+3. What do they decide or do on it, and how often? Name the top three tasks.
+4. What goes wrong if they miss something on it? What is the worst confusion?
+5. What do they use today instead?
+6. Whose words should the labels use: a real site's, a vendor's, or the codebase's?
+
+Write 未規定 (unspecified) for a question the user does not answer. Do not invent a persona to fill the gap.
+If questions 1 to 3 all stay 未規定, mark the brief provisional at the top. A provisional brief cannot rank parts on a screen, so say that the screens will be ranked by guess until the user answers.
+When an answer contradicts the research, record both and ask the user which one wins.
+
+## 4. Write the brief and ui.toml
+
+Write `brief.md` from [references/brief-template.md](references/brief-template.md) next to the project's design docs. Use the project's language.
+Write `ui.toml` next to it from the `ui-check` skill's `references/ui.toml`.
+The glossary lives only in `ui.toml`. The brief explains where each label came from and does not repeat the list.
+Every rule in the brief names a screen, a state, or a number. Drop a sentence that a reader cannot check.
+
+## 5. Hand off
+
+Build from the brief with the UI or mockup skill the session has, or by hand.
+Mark labels and issue views with the `ui-check` markup while you build.
+Then run the `ui-check` skill.
+
+## Reply
+
+- The paths of `brief.md` and `ui.toml`.
+- What the user decided, and what stays 未規定.
+- The sources used, and each conflict between the research and the user's answers.
